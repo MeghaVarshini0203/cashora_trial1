@@ -10,7 +10,8 @@ void main() {
 
     // Home screen content
     expect(find.text('Cashora'), findsOneWidget);
-    expect(find.text('Stay safe at every ATM'), findsOneWidget);
+    expect(find.text('Welcome to Cashora'), findsOneWidget);
+    expect(find.text('ATM Safety Score'), findsOneWidget);
     expect(find.text('Essential habits'), findsOneWidget);
 
     // Switch to Guides tab

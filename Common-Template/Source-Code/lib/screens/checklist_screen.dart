@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/services/safety_progress_service.dart';
 import '../core/theme/app_colors.dart';
 import '../data/safety_data.dart';
 import '../models/checklist_item.dart';
@@ -19,10 +20,21 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
   @override
   void initState() {
     super.initState();
-    _items = List<AtmChecklistItem>.from(SafetyData.defaultChecklist);
+    final savedIds = SafetyProgressService.instance.completedChecklistIds;
+    _items = SafetyData.defaultChecklist
+        .map((item) => item.copyWith(isCompleted: savedIds.contains(item.id)))
+        .toList();
   }
 
   int get _completedCount => _items.where((item) => item.isCompleted).length;
+
+  void _syncProgress() {
+    final doneIds = _items
+        .where((item) => item.isCompleted)
+        .map((item) => item.id)
+        .toSet();
+    SafetyProgressService.instance.updateCompletedChecklist(doneIds);
+  }
 
   void _toggle(String id) {
     setState(() {
@@ -31,12 +43,14 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
         return item.copyWith(isCompleted: !item.isCompleted);
       }).toList();
     });
+    _syncProgress();
   }
 
   void _resetAll() {
     setState(() {
       _items = _items.map((item) => item.copyWith(isCompleted: false)).toList();
     });
+    _syncProgress();
   }
 
   @override

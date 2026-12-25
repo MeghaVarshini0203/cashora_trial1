@@ -1,23 +1,48 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
-import '../core/theme/app_colors.dart';
+import '../core/services/safety_progress_service.dart';
 import '../data/safety_data.dart';
 import '../models/safety_tip.dart';
+import '../widgets/dashboard/daily_tip_card.dart';
+import '../widgets/dashboard/feature_card.dart';
+import '../widgets/dashboard/learning_progress_card.dart';
+import '../widgets/dashboard/safety_score_card.dart';
+import '../widgets/dashboard/welcome_header.dart';
 import '../widgets/quick_action_tile.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
 import 'tip_detail_screen.dart';
 
-/// Main Cashora dashboard highlighting essential ATM safety actions and tips.
-class HomeScreen extends StatelessWidget {
+/// Main Cashora dashboard featuring welcome message, safety score, daily tip,
+/// learning progress, feature cards, quick actions, and live navigation.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.onNavigateTab,
   });
 
   final ValueChanged<int> onNavigateTab;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final SafetyProgressService _progress = SafetyProgressService.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _progress.load();
+  }
+
+  SafetyTip get _dailyTip {
+    final now = DateTime.now();
+    final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+    return SafetyData.tips[dayOfYear % SafetyData.tips.length];
+  }
 
   void _openTip(BuildContext context, SafetyTip tip) {
     Navigator.of(context).push(
@@ -31,168 +56,188 @@ class HomeScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final featuredTips =
         SafetyData.tips.where((tip) => tip.isFeatured).toList();
+    final dailyTip = _dailyTip;
 
     return SafeArea(
-      child: SingleChildScrollView(
-        child: ResponsiveBody(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Calm hero banner
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [AppColors.primary, Color(0xFF4B89C8)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+      child: ListenableBuilder(
+        listenable: _progress,
+        builder: (context, _) {
+          return SingleChildScrollView(
+            child: ResponsiveBody(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Welcome message
+                  WelcomeHeader(
+                    onChecklistTap: () => widget.onNavigateTab(2),
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                  const SizedBox(height: 18),
+
+                  // 2. Dynamic Safety Score card
+                  SafetyScoreCard(
+                    score: _progress.safetyScore,
+                    statusLabel: _progress.scoreLabel,
+                    guidesRead: _progress.guidesReadCount,
+                    totalGuides: _progress.totalGuides,
+                    checksDone: _progress.checklistCompletedCount,
+                    totalChecks: _progress.totalChecklistItems,
+                    onStartChecklist: () => widget.onNavigateTab(2),
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // 3. Daily tip
+                  DailyTipCard(
+                    tip: dailyTip,
+                    isRead: _progress.readTipIds.contains(dailyTip.id),
+                    onReadTip: () => _openTip(context, dailyTip),
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // 4. Learning progress
+                  LearningProgressCard(
+                    guidesRead: _progress.guidesReadCount,
+                    totalGuides: _progress.totalGuides,
+                    checksDone: _progress.checklistCompletedCount,
+                    totalChecks: _progress.totalChecklistItems,
+                    onContinueLearning: () => widget.onNavigateTab(1),
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // 5. Quick actions grid
+                  const SectionHeader(title: 'Quick actions'),
+                  const SizedBox(height: 10),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final crossAxisCount =
+                          constraints.maxWidth >= 560 ? 4 : 2;
+                      return GridView.count(
+                        crossAxisCount: crossAxisCount,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: crossAxisCount == 4 ? 1.0 : 1.28,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [
+                          QuickActionTile(
+                            icon: Icons.menu_book_rounded,
+                            label: 'Safety guides',
+                            subtitle: '${SafetyData.tips.length} practical tips',
+                            onTap: () => widget.onNavigateTab(1),
+                          ),
+                          QuickActionTile(
+                            icon: Icons.task_alt_rounded,
+                            label: 'Checklist',
+                            subtitle:
+                                '${SafetyData.defaultChecklist.length} quick checks',
+                            onTap: () => widget.onNavigateTab(2),
+                          ),
+                          QuickActionTile(
+                            icon: Icons.warning_amber_rounded,
+                            label: 'Emergency help',
+                            subtitle: 'Calm step-by-step',
+                            onTap: () => widget.onNavigateTab(3),
+                          ),
+                          QuickActionTile(
+                            icon: Icons.credit_card_off_outlined,
+                            label: 'Spot skimmers',
+                            subtitle: 'Card slot inspection',
+                            onTap: () => _openTip(context, SafetyData.tips[2]),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // 6. Core feature cards
+                  const SectionHeader(title: 'Explore safety features'),
+                  const SizedBox(height: 8),
+                  FeatureCard(
+                    icon: Icons.shield_outlined,
+                    title: 'PIN Privacy Shield',
+                    description:
+                        'Simple techniques to block shoulder-surfing and hidden overhead cameras.',
+                    badge: 'Guide',
+                    onTap: () => _openTip(context, SafetyData.tips[1]),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.credit_card_off_outlined,
+                    title: 'Skimming Detection',
+                    description:
+                        'Spot loose card readers, fake keypads, and distraction scams fast.',
+                    badge: 'Security',
+                    onTap: () => _openTip(context, SafetyData.tips[2]),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.fact_check_outlined,
+                    title: 'Pre-Visit Checklist',
+                    description:
+                        'Run a quick 6-step visual inspection right before inserting your card.',
+                    badge: 'Interactive',
+                    onTap: () => widget.onNavigateTab(2),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.health_and_safety_outlined,
+                    title: 'Emergency Playbook',
+                    description:
+                        'Calm, clear instructions for retained cards, failed cash dispenses, and safety alerts.',
+                    badge: 'Offline',
+                    onTap: () => widget.onNavigateTab(3),
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // 7. Essential habits preview
+                  SectionHeader(
+                    title: 'Essential habits',
+                    actionLabel: 'See all',
+                    onAction: () => widget.onNavigateTab(1),
+                  ),
+                  const SizedBox(height: 8),
+                  ...featuredTips.map(
+                    (tip) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: SafetyTipCard(
+                        tip: tip,
+                        onTap: () => _openTip(context, tip),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
+                        Icon(
+                          Icons.offline_pin_rounded,
+                          color: colorScheme.primary,
+                          size: 20,
                         ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        const SizedBox(width: 10),
+                        Expanded(
                           child: Text(
-                            'Stay safe at every ATM',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
+                            'Available offline anytime — no account or internet required.',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onPrimaryContainer,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      AppConstants.tagline,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primary,
-                      ),
-                      onPressed: () => onNavigateTab(2),
-                      icon: const Icon(Icons.checklist_rounded, size: 18),
-                      label: const Text('Start pre-visit checklist'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppConstants.sectionSpacing),
-
-              const SectionHeader(title: 'Quick actions'),
-              const SizedBox(height: 10),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final crossAxisCount = constraints.maxWidth >= 560 ? 3 : 2;
-                  return GridView.count(
-                    crossAxisCount: crossAxisCount,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: crossAxisCount == 3 ? 1.35 : 1.25,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      QuickActionTile(
-                        icon: Icons.menu_book_rounded,
-                        label: 'Safety guides',
-                        subtitle: '${SafetyData.tips.length} practical tips',
-                        onTap: () => onNavigateTab(1),
-                      ),
-                      QuickActionTile(
-                        icon: Icons.task_alt_rounded,
-                        label: 'Checklist',
-                        subtitle: '${SafetyData.defaultChecklist.length} quick checks',
-                        onTap: () => onNavigateTab(2),
-                      ),
-                      QuickActionTile(
-                        icon: Icons.warning_amber_rounded,
-                        label: 'Emergency help',
-                        subtitle: 'Calm step-by-step',
-                        onTap: () => onNavigateTab(3),
-                      ),
-                      QuickActionTile(
-                        icon: Icons.credit_card_off_outlined,
-                        label: 'Spot skimmers',
-                        subtitle: 'Card slot inspection',
-                        onTap: () => _openTip(context, SafetyData.tips[2]),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: AppConstants.sectionSpacing),
-
-              SectionHeader(
-                title: 'Essential habits',
-                actionLabel: 'See all',
-                onAction: () => onNavigateTab(1),
-              ),
-              const SizedBox(height: 8),
-              ...featuredTips.map(
-                (tip) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: SafetyTipCard(
-                    tip: tip,
-                    onTap: () => _openTip(context, tip),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.offline_pin_rounded,
-                      color: colorScheme.primary,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Available offline anytime — no account or internet required.',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

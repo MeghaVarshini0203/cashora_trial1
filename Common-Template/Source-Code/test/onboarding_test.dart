@@ -37,7 +37,7 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Stay safe at every ATM'), findsOneWidget);
+    expect(find.text('Welcome to Cashora'), findsOneWidget);
     expect(await OnboardingService.hasCompleted(), isTrue);
   });
 
@@ -51,7 +51,7 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Stay safe at every ATM'), findsOneWidget);
+    expect(find.text('Welcome to Cashora'), findsOneWidget);
     expect(await OnboardingService.hasCompleted(), isTrue);
   });
 
@@ -63,7 +63,7 @@ void main() {
     await tester.pumpWidget(const CashoraApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Stay safe at every ATM'), findsOneWidget);
+    expect(find.text('Welcome to Cashora'), findsOneWidget);
     expect(find.text('Stay Alert at Every ATM'), findsNothing);
   });
 }

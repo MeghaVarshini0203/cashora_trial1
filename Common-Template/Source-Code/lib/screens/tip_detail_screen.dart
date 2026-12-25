@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/services/safety_progress_service.dart';
 import '../models/safety_tip.dart';
 import '../widgets/responsive_body.dart';
 
 /// Detailed view showing actionable steps for a selected safety tip.
-class TipDetailScreen extends StatelessWidget {
+class TipDetailScreen extends StatefulWidget {
   const TipDetailScreen({
     super.key,
     required this.tip,
@@ -14,7 +15,21 @@ class TipDetailScreen extends StatelessWidget {
   final SafetyTip tip;
 
   @override
+  State<TipDetailScreen> createState() => _TipDetailScreenState();
+}
+
+class _TipDetailScreenState extends State<TipDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      SafetyProgressService.instance.markTipRead(widget.tip.id);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final tip = widget.tip;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
