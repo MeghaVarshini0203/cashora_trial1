@@ -4,5 +4,11 @@ class AppRoutes {
 
   static const String home = '/';
   static const String onboarding = '/onboarding';
+  static const String learn = '/learn';
+  static const String quiz = '/quiz';
+  static const String bookmarks = '/bookmarks';
+  static const String profile = '/profile';
+  static const String checklist = '/checklist';
+  static const String emergency = '/emergency';
   static const String tipDetail = '/tip-detail';
 }

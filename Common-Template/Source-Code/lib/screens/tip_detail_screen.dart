@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/services/bookmark_service.dart';
 import '../core/services/safety_progress_service.dart';
 import '../models/safety_tip.dart';
 import '../widgets/responsive_body.dart';
@@ -19,11 +20,14 @@ class TipDetailScreen extends StatefulWidget {
 }
 
 class _TipDetailScreenState extends State<TipDetailScreen> {
+  final BookmarkService _bookmarks = BookmarkService.instance;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       SafetyProgressService.instance.markTipRead(widget.tip.id);
+      _bookmarks.load();
     });
   }
 
@@ -36,6 +40,24 @@ class _TipDetailScreenState extends State<TipDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(tip.category.label),
+        actions: [
+          ListenableBuilder(
+            listenable: _bookmarks,
+            builder: (context, _) {
+              final saved = _bookmarks.isBookmarked(tip.id);
+              return IconButton(
+                tooltip: saved ? 'Remove bookmark' : 'Bookmark tip',
+                icon: Icon(
+                  saved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: saved ? colorScheme.primary : null,
+                ),
+                onPressed: () => _bookmarks.toggle(tip.id),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

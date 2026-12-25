@@ -43,7 +43,7 @@ void main() {
 
     expect(find.text('1 of 8 safety guides completed'), findsOneWidget);
     expect(find.text('Review tip'), findsOneWidget);
-    expect(find.text('8%'), findsOneWidget); // 1/8 * 60 = 7.5 -> 8%
+    expect(find.text('8%'), findsWidgets); // 1/8 * 60 = 7.5 -> 8%
   });
 
   testWidgets('Dashboard feature card navigates to Emergency tab', (

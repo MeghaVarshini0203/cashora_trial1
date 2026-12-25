@@ -21,9 +21,13 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.onNavigateTab,
+    required this.onOpenChecklist,
+    required this.onOpenEmergency,
   });
 
   final ValueChanged<int> onNavigateTab;
+  final VoidCallback onOpenChecklist;
+  final VoidCallback onOpenEmergency;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -69,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   // 1. Welcome message
                   WelcomeHeader(
-                    onChecklistTap: () => widget.onNavigateTab(2),
+                    onChecklistTap: widget.onOpenChecklist,
                   ),
                   const SizedBox(height: 18),
 
@@ -81,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     totalGuides: _progress.totalGuides,
                     checksDone: _progress.checklistCompletedCount,
                     totalChecks: _progress.totalChecklistItems,
-                    onStartChecklist: () => widget.onNavigateTab(2),
+                    onStartChecklist: widget.onOpenChecklist,
                   ),
                   const SizedBox(height: AppConstants.sectionSpacing),
 
@@ -129,13 +133,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             label: 'Checklist',
                             subtitle:
                                 '${SafetyData.defaultChecklist.length} quick checks',
-                            onTap: () => widget.onNavigateTab(2),
+                            onTap: widget.onOpenChecklist,
                           ),
                           QuickActionTile(
                             icon: Icons.warning_amber_rounded,
                             label: 'Emergency help',
                             subtitle: 'Calm step-by-step',
-                            onTap: () => widget.onNavigateTab(3),
+                            onTap: widget.onOpenEmergency,
                           ),
                           QuickActionTile(
                             icon: Icons.credit_card_off_outlined,
@@ -176,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     description:
                         'Run a quick 6-step visual inspection right before inserting your card.',
                     badge: 'Interactive',
-                    onTap: () => widget.onNavigateTab(2),
+                    onTap: widget.onOpenChecklist,
                   ),
                   const SizedBox(height: 10),
                   FeatureCard(
@@ -185,7 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     description:
                         'Calm, clear instructions for retained cards, failed cash dispenses, and safety alerts.',
                     badge: 'Offline',
-                    onTap: () => widget.onNavigateTab(3),
+                    onTap: widget.onOpenEmergency,
                   ),
                   const SizedBox(height: AppConstants.sectionSpacing),
 
