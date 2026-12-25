@@ -1,12 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/constants/app_constants.dart';
+import '../data/atm_guide_data.dart';
 import '../data/safety_data.dart';
+import '../models/atm_guide_module.dart';
 import '../models/safety_tip.dart';
+import '../widgets/guide_illustration.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
+import '../widgets/section_header.dart';
+import 'safety_guide_detail_screen.dart';
 import 'tip_detail_screen.dart';
 
-/// Filterable and searchable library of ATM safety guides.
+/// Organized Learn section combining the 5-stage ATM Safety Guide journey
+/// and the searchable, category-filterable Quick Reference Tips library.
 class GuidesScreen extends StatefulWidget {
   const GuidesScreen({super.key});
 
@@ -17,6 +24,19 @@ class GuidesScreen extends StatefulWidget {
 class _GuidesScreenState extends State<GuidesScreen> {
   SafetyCategory? _selectedCategory;
   String _searchQuery = '';
+
+  List<AtmGuideModule> get _filteredModules {
+    if (_selectedCategory != null) return const <AtmGuideModule>[];
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return AtmGuideData.modules;
+
+    return AtmGuideData.modules.where((module) {
+      return module.title.toLowerCase().contains(query) ||
+          module.summary.toLowerCase().contains(query) ||
+          module.explanation.toLowerCase().contains(query) ||
+          module.practicalTips.any((tip) => tip.toLowerCase().contains(query));
+    }).toList();
+  }
 
   List<SafetyTip> get _filteredTips {
     return SafetyData.tips.where((tip) {
@@ -34,7 +54,10 @@ class _GuidesScreenState extends State<GuidesScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final modules = _filteredModules;
     final tips = _filteredTips;
+    final nothingFound = modules.isEmpty && tips.isEmpty;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -45,11 +68,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
               TextField(
                 onChanged: (value) => setState(() => _searchQuery = value),
                 decoration: const InputDecoration(
-                  hintText: 'Search ATM safety tips...',
+                  hintText: 'Search ATM safety guides & tips...',
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
               ),
               const SizedBox(height: 12),
+
+              // Category filter chips for Quick Tips
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -79,8 +104,9 @@ class _GuidesScreenState extends State<GuidesScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              if (tips.isEmpty)
+              const SizedBox(height: 18),
+
+              if (nothingFound)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 40),
                   child: Center(
@@ -93,27 +119,116 @@ class _GuidesScreenState extends State<GuidesScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'No matching tips found',
-                          style: Theme.of(context).textTheme.titleSmall,
+                          'No matching guides or tips found',
+                          style: textTheme.titleSmall,
                         ),
                       ],
                     ),
                   ),
                 )
-              else
-                ...tips.map(
-                  (tip) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: SafetyTipCard(
-                      tip: tip,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => TipDetailScreen(tip: tip),
+              else ...[
+                // Section 1: 5-Stage ATM Safety Guide
+                if (modules.isNotEmpty) ...[
+                  const SectionHeader(title: 'ATM Safety Guide'),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Follow all 5 stages from arrival to leaving safely.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ...modules.map(
+                    (module) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  SafetyGuideDetailScreen(module: module),
+                            ),
+                          ),
+                          borderRadius:
+                              BorderRadius.circular(AppConstants.cardRadius),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                GuideIllustration(
+                                  primaryIcon: module.primaryIcon,
+                                  accentIconLeft: module.accentIconLeft,
+                                  accentIconRight: module.accentIconRight,
+                                  stageNumber: module.stageNumber,
+                                  compact: true,
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        module.title,
+                                        style: textTheme.titleSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        module.summary,
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'Explanation • Examples • ${module.practicalTips.length} tips • ${module.readTime}',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          color: colorScheme.primary,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                  const SizedBox(height: 14),
+                ],
+
+                // Section 2: Quick Reference Tips
+                if (tips.isNotEmpty) ...[
+                  const SectionHeader(title: 'Quick Reference Tips'),
+                  const SizedBox(height: 8),
+                  ...tips.map(
+                    (tip) => Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: SafetyTipCard(
+                        tip: tip,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => TipDetailScreen(tip: tip),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ],
           ),
         ),
