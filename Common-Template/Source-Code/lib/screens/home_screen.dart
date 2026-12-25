@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: Icons.fact_check_outlined,
                     title: 'Pre-Visit Checklist',
                     description:
-                        'Run a quick 6-step visual inspection right before inserting your card.',
+                        'Run a quick 9-step visual inspection before, during, and after your visit.',
                     badge: 'Interactive',
                     onTap: widget.onOpenChecklist,
                   ),

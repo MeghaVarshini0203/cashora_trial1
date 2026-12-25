@@ -120,35 +120,62 @@ class SafetyData {
   ];
 
   static const List<AtmChecklistItem> defaultChecklist = [
+    // Before transaction
     AtmChecklistItem(
       id: 'chk-1',
       title: 'Lighting & surroundings look safe',
       subtitle: 'Well-lit area with no suspicious loitering nearby.',
+      phase: ChecklistPhase.before,
     ),
     AtmChecklistItem(
       id: 'chk-2',
       title: 'Card slot & keypad look normal',
       subtitle: 'No loose overlays, tape, glue, or unusual attachments.',
+      phase: ChecklistPhase.before,
     ),
     AtmChecklistItem(
       id: 'chk-3',
       title: 'No hidden cameras spotted',
       subtitle: 'Checked brochure holders and top overhang above the screen.',
+      phase: ChecklistPhase.before,
     ),
+    // During transaction
     AtmChecklistItem(
       id: 'chk-4',
       title: 'Card ready in hand',
       subtitle: 'Avoiding opening a wallet or purse in front of the machine.',
+      phase: ChecklistPhase.during,
     ),
     AtmChecklistItem(
       id: 'chk-5',
       title: 'Shield PIN with free hand',
       subtitle: 'Keypad covered from overhead and shoulder-surfing angles.',
+      phase: ChecklistPhase.during,
     ),
     AtmChecklistItem(
       id: 'chk-6',
-      title: 'Session closed & card retrieved',
-      subtitle: 'Waited for welcome screen; cash and receipt safely tucked away.',
+      title: 'Stay focused & decline strangers',
+      subtitle: 'Ignored distractions and never shared card or PIN details.',
+      phase: ChecklistPhase.during,
+    ),
+    // After transaction
+    AtmChecklistItem(
+      id: 'chk-7',
+      title: 'Session closed on welcome screen',
+      subtitle: 'Pressed No for another transaction and waited for reset.',
+      phase: ChecklistPhase.after,
+    ),
+    AtmChecklistItem(
+      id: 'chk-8',
+      title: 'Card, cash & receipt secured',
+      subtitle: 'Tucked items away before stepping off without counting bills.',
+      phase: ChecklistPhase.after,
+    ),
+    AtmChecklistItem(
+      id: 'chk-9',
+      title: 'Alerts checked & left calmly',
+      subtitle: 'Verified SMS/app alert and stayed aware walking away.',
+      phase: ChecklistPhase.after,
     ),
   ];
 

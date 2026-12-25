@@ -34,10 +34,10 @@ void main() {
     await tester.ensureVisible(find.text('Start pre-visit checklist'));
     await tester.tap(find.text('Start pre-visit checklist'));
     await tester.pumpAndSettle();
-    expect(find.text('0 of 6 checks completed'), findsOneWidget);
+    expect(find.text('0 of 9 checks completed'), findsOneWidget);
 
     await tester.tap(find.byType(Checkbox).first);
     await tester.pumpAndSettle();
-    expect(find.text('1 of 6 checks completed'), findsOneWidget);
+    expect(find.text('1 of 9 checks completed'), findsOneWidget);
   });
 }
