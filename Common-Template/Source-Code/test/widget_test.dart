@@ -6,7 +6,7 @@ void main() {
   testWidgets('Cashora home renders and bottom navigation switches tabs', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CashoraApp());
+    await tester.pumpWidget(const CashoraApp(showOnboarding: false));
 
     // Home screen content
     expect(find.text('Cashora'), findsOneWidget);
