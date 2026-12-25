@@ -9,6 +9,7 @@ import '../widgets/guide_illustration.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
+import 'fraud_awareness_screen.dart';
 import 'safety_guide_detail_screen.dart';
 import 'tip_detail_screen.dart';
 
@@ -207,7 +208,66 @@ class _GuidesScreenState extends State<GuidesScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 6),
+                  Card(
+                    color: colorScheme.primaryContainer,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const FraudAwarenessScreen(),
+                        ),
+                      ),
+                      borderRadius:
+                          BorderRadius.circular(AppConstants.cardRadius),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surface,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.security_rounded,
+                                color: colorScheme.primary,
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Fraud Awareness Hub',
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                      color: colorScheme.onPrimaryContainer,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '7 threats, warning signs, prevention & examples',
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onPrimaryContainer,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: colorScheme.onPrimaryContainer,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
                 ],
 
                 // Section 2: Quick Reference Tips

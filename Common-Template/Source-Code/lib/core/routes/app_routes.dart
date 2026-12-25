@@ -10,5 +10,6 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String checklist = '/checklist';
   static const String emergency = '/emergency';
+  static const String fraudAwareness = '/fraud-awareness';
   static const String tipDetail = '/tip-detail';
 }

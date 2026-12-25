@@ -13,6 +13,7 @@ import '../widgets/quick_action_tile.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
+import 'fraud_awareness_screen.dart';
 import 'tip_detail_screen.dart';
 
 /// Main Cashora dashboard featuring welcome message, safety score, daily tip,
@@ -166,12 +167,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 10),
                   FeatureCard(
-                    icon: Icons.credit_card_off_outlined,
-                    title: 'Skimming Detection',
+                    icon: Icons.security_rounded,
+                    title: 'Fraud Awareness',
                     description:
-                        'Spot loose card readers, fake keypads, and distraction scams fast.',
-                    badge: 'Security',
-                    onTap: () => _openTip(context, SafetyData.tips[2]),
+                        'Recognize skimming, card trapping, fake assistance, PIN theft, and ATM scams.',
+                    badge: '7 Threats',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const FraudAwarenessScreen(),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 10),
                   FeatureCard(
