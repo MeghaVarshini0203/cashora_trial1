@@ -14,6 +14,7 @@ import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
 import 'fraud_awareness_screen.dart';
+import 'problem_solver_screen.dart';
 import 'tip_detail_screen.dart';
 
 /// Main Cashora dashboard featuring welcome message, safety score, daily tip,
@@ -195,6 +196,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         'Calm, clear instructions for retained cards, failed cash dispenses, and safety alerts.',
                     badge: 'Offline',
                     onTap: widget.onOpenEmergency,
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.support_agent_outlined,
+                    title: 'Transaction Problem Solver',
+                    description:
+                        'Step-by-step bank complaint and record-keeping help for failed or disputed ATM visits.',
+                    badge: 'Safe',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const TransactionProblemSolverScreen(),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppConstants.sectionSpacing),
 
