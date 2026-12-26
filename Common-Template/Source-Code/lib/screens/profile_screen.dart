@@ -2,15 +2,22 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/services/bookmark_service.dart';
+import '../core/services/daily_challenge_service.dart';
+import '../core/services/notes_service.dart';
+import '../core/services/quiz_history_service.dart';
 import '../core/services/safety_progress_service.dart';
+import '../core/services/settings_service.dart';
+import '../core/theme/app_colors.dart';
 import '../widgets/responsive_body.dart';
 import 'banking_rights_screen.dart';
 import 'learning_progress_screen.dart';
 import 'offline_access_screen.dart';
 import 'personal_notes_screen.dart';
 
-/// User profile & safety overview tab with shortcuts to tools and app info.
-class ProfileScreen extends StatelessWidget {
+/// User profile & settings tab with editable display name, learning statistics,
+/// quiz history, notification preference, privacy info, app details, and
+/// confirmed progress reset. Never collects banking credentials.
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
     required this.onOpenChecklist,
@@ -23,22 +30,95 @@ class ProfileScreen extends StatelessWidget {
   final ValueChanged<int> onNavigateTab;
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final SettingsService _settings = SettingsService.instance;
+  final SafetyProgressService _progress = SafetyProgressService.instance;
+  final BookmarkService _bookmarks = BookmarkService.instance;
+  final QuizHistoryService _quizHistory = QuizHistoryService.instance;
+  final DailyChallengeService _daily = DailyChallengeService.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.load();
+    _progress.load();
+    _bookmarks.load();
+    _quizHistory.load();
+    _daily.load();
+  }
+
+  Future<void> _editDisplayName() async {
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditNameDialog(initialName: _settings.displayName),
+    );
+    if (newName != null) {
+      await _settings.setDisplayName(newName);
+    }
+  }
+
+  Future<void> _confirmResetProgress() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset all progress?'),
+        content: const Text(
+          'This clears your safety score, checklist marks, quiz history, daily challenge streak, bookmarks, and personal notes on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _progress.resetAll();
+      await _quizHistory.clearHistory();
+      await _daily.resetAll();
+      await _bookmarks.clearAll();
+      await NotesService.instance.clearAll();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Local progress reset successfully')),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final progress = SafetyProgressService.instance;
-    final bookmarks = BookmarkService.instance;
 
     return SafeArea(
       child: ListenableBuilder(
-        listenable: Listenable.merge([progress, bookmarks]),
+        listenable: Listenable.merge([
+          _settings,
+          _progress,
+          _bookmarks,
+          _quizHistory,
+          _daily,
+        ]),
         builder: (context, _) {
           return SingleChildScrollView(
             child: ResponsiveBody(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Learner profile header card
+                  // Editable profile header
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(20),
@@ -53,48 +133,52 @@ class ProfileScreen extends StatelessWidget {
                               size: 30,
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Cashora Member',
+                                  _settings.displayName,
                                   style: textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: 2),
                                 Text(
-                                  'Status: ${progress.scoreLabel}',
+                                  'Status: ${_progress.scoreLabel}',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colorScheme.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
                                 Text(
-                                  'Offline-first • No account required',
-                                  style: textTheme.bodySmall?.copyWith(
+                                  'Offline-first • No banking credentials',
+                                  style: textTheme.labelSmall?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          IconButton(
+                            tooltip: 'Edit display name',
+                            onPressed: _editDisplayName,
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
-                  // Summary stats row
+                  // Summary stats
                   Row(
                     children: [
                       Expanded(
                         child: _StatCard(
                           label: 'Score',
-                          value: '${progress.safetyScore}%',
+                          value: '${_progress.safetyScore}%',
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -102,20 +186,21 @@ class ProfileScreen extends StatelessWidget {
                         child: _StatCard(
                           label: 'Guides',
                           value:
-                              '${progress.guidesReadCount}/${progress.totalGuides}',
+                              '${_progress.guidesReadCount}/${_progress.totalGuides}',
                         ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: _StatCard(
                           label: 'Saved',
-                          value: '${bookmarks.count}',
+                          value: '${_bookmarks.count}',
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppConstants.sectionSpacing),
 
+                  // Safety tools
                   Text(
                     'Safety tools',
                     style: textTheme.titleMedium?.copyWith(
@@ -134,10 +219,10 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           title: const Text('Pre-Visit Checklist'),
                           subtitle: Text(
-                            '${progress.checklistCompletedCount} of ${progress.totalChecklistItems} checks completed',
+                            '${_progress.checklistCompletedCount} of ${_progress.totalChecklistItems} checks completed',
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: onOpenChecklist,
+                          onTap: widget.onOpenChecklist,
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(
@@ -150,7 +235,7 @@ class ProfileScreen extends StatelessWidget {
                             'Calm steps for urgent ATM issues',
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: onOpenEmergency,
+                          onTap: widget.onOpenEmergency,
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(
@@ -160,10 +245,10 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           title: const Text('Saved Bookmarks'),
                           subtitle: Text(
-                            '${bookmarks.count} offline guides bookmarked',
+                            '${_bookmarks.count} offline guides bookmarked',
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
-                          onTap: () => onNavigateTab(3),
+                          onTap: () => widget.onNavigateTab(3),
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(
@@ -238,18 +323,105 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppConstants.sectionSpacing),
 
+                  // Recent quiz history preview
                   Text(
-                    'About',
+                    'Quiz history',
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Card(
+                  Card(
                     child: ListTile(
-                      leading: Icon(Icons.info_outline_rounded),
-                      title: Text(AppConstants.appTitle),
-                      subtitle: Text('Version ${AppConstants.version} • Offline'),
+                      leading: Icon(
+                        Icons.quiz_outlined,
+                        color: colorScheme.primary,
+                      ),
+                      title: Text(
+                        _quizHistory.totalAttempts == 0
+                            ? 'No quiz attempts yet'
+                            : '${_quizHistory.totalAttempts} attempts • Best ${_quizHistory.bestPercentage}%',
+                      ),
+                      subtitle: const Text('Tap to practice in the Quiz tab'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => widget.onNavigateTab(2),
+                    ),
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // Preferences
+                  Text(
+                    'Settings',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.notifications_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: const Text('Daily safety reminders'),
+                          subtitle: const Text(
+                            'Optional notification preference saved locally',
+                          ),
+                          value: _settings.notificationsEnabled,
+                          onChanged: _settings.setNotificationsEnabled,
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: const Icon(
+                            Icons.restart_alt_rounded,
+                            color: AppColors.danger,
+                          ),
+                          title: const Text(
+                            'Reset progress',
+                            style: TextStyle(color: AppColors.danger),
+                          ),
+                          subtitle: const Text(
+                            'Clear local learning, quiz, checklist & note data',
+                          ),
+                          onTap: _confirmResetProgress,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppConstants.sectionSpacing),
+
+                  // Privacy & About
+                  Text(
+                    'Privacy & About',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: Icon(
+                            Icons.privacy_tip_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: const Text('Privacy first'),
+                          subtitle: const Text(
+                            'Cashora never collects PINs, OTPs, CVVs, card numbers, or bank passwords. All preferences stay on your device.',
+                          ),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        const ListTile(
+                          leading: Icon(Icons.info_outline_rounded),
+                          title: Text(AppConstants.appTitle),
+                          subtitle:
+                              Text('Version ${AppConstants.version} • Offline'),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -297,6 +469,56 @@ class _StatCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  const _EditNameDialog({required this.initialName});
+
+  final String initialName;
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit display name'),
+      content: TextField(
+        controller: _controller,
+        maxLength: 32,
+        decoration: const InputDecoration(
+          labelText: 'Display name',
+          hintText: 'Your preferred name',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

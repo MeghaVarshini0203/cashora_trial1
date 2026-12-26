@@ -95,6 +95,17 @@ class SafetyProgressService extends ChangeNotifier {
     );
   }
 
+  /// Clears saved reading and checklist progress from local storage.
+  Future<void> resetAll() async {
+    _readTipIds.clear();
+    _completedChecklistIds.clear();
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_readTipsKey);
+    await prefs.remove(_checklistKey);
+  }
+
   @visibleForTesting
   void resetForTesting() {
     _readTipIds.clear();
