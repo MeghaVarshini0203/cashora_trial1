@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Professional mild blue and white color palette for Cashora.
+/// Professional mild blue and white color palette for Cashora (Light & Dark).
 class AppColors {
   AppColors._();
 
@@ -22,7 +22,7 @@ class AppColors {
   static const Color textPrimary = Color(0xFF1A2B3C);
   static const Color textSecondary = Color(0xFF5A6E82);
 
-  // Semantic accents (soft & calm)
+  // Semantic accents (Light)
   static const Color success = Color(0xFF2E7D6F);
   static const Color successContainer = Color(0xFFE5F4F1);
   static const Color warning = Color(0xFFB7791F);
@@ -37,4 +37,35 @@ class AppColors {
   static const Color darkBorder = Color(0xFF2B4258);
   static const Color darkPrimary = Color(0xFF8AB8EB);
   static const Color darkPrimaryContainer = Color(0xFF1D3E61);
+  static const Color darkTextPrimary = Color(0xFFEAF2FA);
+  static const Color darkTextSecondary = Color(0xFFA7BACD);
+
+  // Semantic accents (Dark — accessible contrast)
+  static const Color darkSuccess = Color(0xFF68D3B8);
+  static const Color darkSuccessContainer = Color(0xFF14332C);
+  static const Color darkWarning = Color(0xFFF6AD55);
+  static const Color darkWarningContainer = Color(0xFF332512);
+  static const Color darkDanger = Color(0xFFFC8181);
+  static const Color darkDangerContainer = Color(0xFF3A1A1D);
+
+  static bool _isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color successBg(BuildContext context) =>
+      _isDark(context) ? darkSuccessContainer : successContainer;
+
+  static Color successFg(BuildContext context) =>
+      _isDark(context) ? darkSuccess : success;
+
+  static Color warningBg(BuildContext context) =>
+      _isDark(context) ? darkWarningContainer : warningContainer;
+
+  static Color warningFg(BuildContext context) =>
+      _isDark(context) ? darkWarning : warning;
+
+  static Color dangerBg(BuildContext context) =>
+      _isDark(context) ? darkDangerContainer : dangerContainer;
+
+  static Color dangerFg(BuildContext context) =>
+      _isDark(context) ? darkDanger : danger;
 }

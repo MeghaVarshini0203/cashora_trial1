@@ -361,6 +361,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.brightness_6_outlined,
+                                    color: colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Text(
+                                      'Appearance',
+                                      style: textTheme.bodyLarge,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<ThemeMode>(
+                                  segments: const [
+                                    ButtonSegment<ThemeMode>(
+                                      value: ThemeMode.system,
+                                      label: Text('System'),
+                                      icon: Icon(Icons.brightness_auto_outlined, size: 16),
+                                    ),
+                                    ButtonSegment<ThemeMode>(
+                                      value: ThemeMode.light,
+                                      label: Text('Light'),
+                                      icon: Icon(Icons.light_mode_outlined, size: 16),
+                                    ),
+                                    ButtonSegment<ThemeMode>(
+                                      value: ThemeMode.dark,
+                                      label: Text('Dark'),
+                                      icon: Icon(Icons.dark_mode_outlined, size: 16),
+                                    ),
+                                  ],
+                                  selected: <ThemeMode>{_settings.themeMode},
+                                  onSelectionChanged: (selection) {
+                                    _settings.setThemeMode(selection.first);
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
                         SwitchListTile(
                           secondary: Icon(
                             Icons.notifications_outlined,

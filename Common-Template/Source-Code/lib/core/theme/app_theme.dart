@@ -132,12 +132,18 @@ class AppTheme {
       primary: AppColors.darkPrimary,
       onPrimary: AppColors.darkBackground,
       primaryContainer: AppColors.darkPrimaryContainer,
-      onPrimaryContainer: Colors.white,
+      onPrimaryContainer: AppColors.darkTextPrimary,
       secondary: AppColors.primaryLight,
+      onSecondary: AppColors.darkBackground,
+      secondaryContainer: AppColors.darkSurfaceVariant,
+      onSecondaryContainer: AppColors.darkTextPrimary,
       surface: AppColors.darkSurface,
-      onSurface: const Color(0xFFEAF2FA),
-      onSurfaceVariant: const Color(0xFFA7BACD),
+      onSurface: AppColors.darkTextPrimary,
+      onSurfaceVariant: AppColors.darkTextSecondary,
+      error: AppColors.darkDanger,
+      onError: AppColors.darkBackground,
       outline: AppColors.darkBorder,
+      outlineVariant: AppColors.darkSurfaceVariant,
     );
 
     return ThemeData(
@@ -146,10 +152,16 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.darkBackground,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkSurface,
-        foregroundColor: Color(0xFFEAF2FA),
+        foregroundColor: AppColors.darkTextPrimary,
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: false,
+        titleTextStyle: TextStyle(
+          color: AppColors.darkTextPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+        ),
       ),
       cardTheme: CardThemeData(
         color: AppColors.darkSurface,
@@ -160,10 +172,75 @@ class AppTheme {
           side: const BorderSide(color: AppColors.darkBorder, width: 1),
         ),
       ),
-      navigationBarTheme: const NavigationBarThemeData(
+      navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
         indicatorColor: AppColors.darkPrimaryContainer,
         surfaceTintColor: Colors.transparent,
+        elevation: 2,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color:
+                isSelected ? AppColors.darkPrimary : AppColors.darkTextSecondary,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color:
+                isSelected ? AppColors.darkPrimary : AppColors.darkTextSecondary,
+            size: 24,
+          );
+        }),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: AppColors.darkSurface,
+        selectedColor: AppColors.darkPrimaryContainer,
+        side: const BorderSide(color: AppColors.darkBorder),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        labelStyle: const TextStyle(
+          color: AppColors.darkTextPrimary,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AppColors.darkSurface,
+        hintStyle: const TextStyle(color: AppColors.darkTextSecondary),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.darkBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.darkPrimary, width: 1.5),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.darkPrimary,
+          foregroundColor: AppColors.darkBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.darkBorder,
+        thickness: 1,
+        space: 1,
       ),
     );
   }

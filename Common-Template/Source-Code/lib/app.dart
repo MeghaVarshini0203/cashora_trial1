@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/services/onboarding_service.dart';
+import 'core/services/settings_service.dart';
 import 'core/theme/app_theme.dart';
 import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
 
-/// Root widget configuring themes and navigation for Cashora.
-class CashoraApp extends StatelessWidget {
+/// Root widget configuring Light/Dark themes and navigation for Cashora.
+class CashoraApp extends StatefulWidget {
   const CashoraApp({
     super.key,
     this.showOnboarding,
@@ -18,14 +19,32 @@ class CashoraApp extends StatelessWidget {
   final bool? showOnboarding;
 
   @override
+  State<CashoraApp> createState() => _CashoraAppState();
+}
+
+class _CashoraAppState extends State<CashoraApp> {
+  final SettingsService _settings = SettingsService.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.load();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConstants.appTitle,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
-      home: _LaunchGate(showOnboarding: showOnboarding),
+    return ListenableBuilder(
+      listenable: _settings,
+      builder: (context, _) {
+        return MaterialApp(
+          title: AppConstants.appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: _settings.themeMode,
+          home: _LaunchGate(showOnboarding: widget.showOnboarding),
+        );
+      },
     );
   }
 }
