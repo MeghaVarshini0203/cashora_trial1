@@ -5,6 +5,7 @@ import '../core/services/bookmark_service.dart';
 import '../core/services/safety_progress_service.dart';
 import '../widgets/responsive_body.dart';
 import 'banking_rights_screen.dart';
+import 'learning_progress_screen.dart';
 
 /// User profile & safety overview tab with shortcuts to tools and app info.
 class ProfileScreen extends StatelessWidget {
@@ -161,6 +162,23 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => onNavigateTab(3),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: Icon(
+                            Icons.bar_chart_rounded,
+                            color: colorScheme.primary,
+                          ),
+                          title: const Text('Learning Progress'),
+                          subtitle: const Text(
+                            'Charts, quiz scores, checklist & streaks',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const LearningProgressScreen(),
+                            ),
+                          ),
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(

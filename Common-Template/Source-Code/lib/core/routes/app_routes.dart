@@ -16,5 +16,6 @@ class AppRoutes {
   static const String dailyChallenge = '/daily-challenge';
   static const String flashcards = '/flashcards';
   static const String scenarios = '/scenarios';
+  static const String learningProgress = '/learning-progress';
   static const String tipDetail = '/tip-detail';
 }
