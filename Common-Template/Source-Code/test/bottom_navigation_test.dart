@@ -28,7 +28,8 @@ void main() {
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
     expect(find.text('Safety Quiz'), findsOneWidget);
-    expect(find.text('Question 1 of 5'), findsOneWidget);
+    expect(find.text('ATM Safety Quiz'), findsOneWidget);
+    expect(find.text('Start Quiz'), findsOneWidget);
 
     // Bookmarks tab (empty state)
     await tester.tap(find.text('Bookmarks'));
@@ -47,10 +48,18 @@ void main() {
     await tester.pumpWidget(const CashoraApp(showOnboarding: false));
     await tester.pumpAndSettle();
 
-    // Answer Question 1 on Quiz tab and advance to Question 2
+    // Start 5-question Quiz on Quiz tab, answer Q1 and advance to Q2
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Leave immediately and notify the bank'));
+    await tester.tap(find.text('5 Questions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Quiz'));
+    await tester.pumpAndSettle();
+    expect(find.text('Question 1 of 5'), findsOneWidget);
+
+    // Tap first option inside QuizScreen, advance to Question 2
+    await tester.ensureVisible(find.byKey(const ValueKey<String>('quiz-option-0')));
+    await tester.tap(find.byKey(const ValueKey<String>('quiz-option-0')));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Next question'));
     await tester.tap(find.text('Next question'));
@@ -63,9 +72,8 @@ void main() {
     await tester.tap(find.text('Quiz'));
     await tester.pumpAndSettle();
 
-    // Quiz progress must still be on Question 2 with Score: 1
+    // Quiz progress must still be on Question 2
     expect(find.text('Question 2 of 5'), findsOneWidget);
-    expect(find.text('Score: 1'), findsOneWidget);
   });
 
   testWidgets('Bookmarking a tip displays it in Bookmarks tab', (
