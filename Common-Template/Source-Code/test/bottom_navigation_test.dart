@@ -21,7 +21,13 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Learn'), findsOneWidget);
     expect(find.text('Quiz'), findsOneWidget);
-    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Bookmarks'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Profile'), findsOneWidget);
 
     // Quiz tab
@@ -32,7 +38,12 @@ void main() {
     expect(find.text('Start Quiz'), findsOneWidget);
 
     // Bookmarks tab (empty state)
-    await tester.tap(find.text('Bookmarks'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Bookmarks'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('No saved tips yet'), findsOneWidget);
 
@@ -95,7 +106,12 @@ void main() {
     await tester.pumpAndSettle();
 
     // Open Bookmarks tab
-    await tester.tap(find.text('Bookmarks'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Bookmarks'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('1 saved guide'), findsOneWidget);
     expect(BookmarkService.instance.count, 1);
