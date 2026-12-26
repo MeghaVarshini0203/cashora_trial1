@@ -4,6 +4,7 @@ import '../core/constants/app_constants.dart';
 import 'bookmarks_screen.dart';
 import 'checklist_screen.dart';
 import 'emergency_screen.dart';
+import 'global_search_screen.dart';
 import 'guides_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
@@ -109,6 +110,19 @@ class _MainShellState extends State<MainShell> {
             ],
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => GlobalSearchScreen(
+                  onNavigateTab: _onDestinationSelected,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       // Preserves every tab's State (scroll position, search, quiz progress)
       // while applying smooth fade + subtle slide transitions on switch.
