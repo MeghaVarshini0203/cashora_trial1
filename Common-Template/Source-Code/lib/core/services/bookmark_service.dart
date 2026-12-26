@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Persists bookmarked ATM safety tips for quick offline access.
+/// Persists bookmarked ATM safety guides, fraud topics, and tips offline.
 class BookmarkService extends ChangeNotifier {
   BookmarkService._();
 
@@ -16,7 +16,10 @@ class BookmarkService extends ChangeNotifier {
 
   int get count => _bookmarkedIds.length;
 
-  bool isBookmarked(String tipId) => _bookmarkedIds.contains(tipId);
+  static String guideKey(String id) => 'guide:$id';
+  static String fraudKey(String id) => 'fraud:$id';
+
+  bool isBookmarked(String id) => _bookmarkedIds.contains(id);
 
   Future<void> load({bool force = false}) async {
     if (_loaded && !force) return;
@@ -29,16 +32,32 @@ class BookmarkService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> toggle(String tipId) async {
-    if (_bookmarkedIds.contains(tipId)) {
-      _bookmarkedIds.remove(tipId);
+  Future<void> toggle(String id) async {
+    if (_bookmarkedIds.contains(id)) {
+      _bookmarkedIds.remove(id);
     } else {
-      _bookmarkedIds.add(tipId);
+      _bookmarkedIds.add(id);
     }
     notifyListeners();
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_bookmarksKey, _bookmarkedIds.toList());
+  }
+
+  Future<void> remove(String id) async {
+    if (!_bookmarkedIds.remove(id)) return;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_bookmarksKey, _bookmarkedIds.toList());
+  }
+
+  Future<void> clearAll() async {
+    _bookmarkedIds.clear();
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_bookmarksKey);
   }
 
   @visibleForTesting

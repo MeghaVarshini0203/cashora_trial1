@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/services/bookmark_service.dart';
 import '../core/theme/app_colors.dart';
 import '../data/atm_guide_data.dart';
 import '../models/atm_guide_module.dart';
@@ -38,6 +39,25 @@ class SafetyGuideDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('Stage ${module.stageNumber}: ${module.shortTitle}'),
+        actions: [
+          ListenableBuilder(
+            listenable: BookmarkService.instance,
+            builder: (context, _) {
+              final key = BookmarkService.guideKey(module.id);
+              final saved = BookmarkService.instance.isBookmarked(key);
+              return IconButton(
+                tooltip: saved ? 'Remove bookmark' : 'Bookmark guide',
+                icon: Icon(
+                  saved
+                      ? Icons.bookmark_rounded
+                      : Icons.bookmark_border_rounded,
+                  color: saved ? colorScheme.primary : null,
+                ),
+                onPressed: () => BookmarkService.instance.toggle(key),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
