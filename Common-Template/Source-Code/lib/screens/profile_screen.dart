@@ -5,6 +5,7 @@ import '../core/localization/app_strings.dart';
 import '../core/services/bookmark_service.dart';
 import '../core/services/daily_challenge_service.dart';
 import '../core/services/notes_service.dart';
+import '../core/services/notification_service.dart';
 import '../core/services/quiz_history_service.dart';
 import '../core/services/safety_progress_service.dart';
 import '../core/services/settings_service.dart';
@@ -59,6 +60,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (newName != null) {
       await _settings.setDisplayName(newName);
     }
+  }
+
+  Future<void> _toggleSafetyReminders(bool enabled) async {
+    if (enabled) {
+      final granted = await NotificationService.instance.requestPermission();
+      if (!granted) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Notification permission was denied in Android settings.',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+    await _settings.setNotificationsEnabled(enabled);
+    await NotificationService.instance.syncFromSettings(_settings);
+  }
+
+  Future<void> _toggleLearningReminders(bool enabled) async {
+    if (enabled) {
+      final granted = await NotificationService.instance.requestPermission();
+      if (!granted) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Notification permission was denied in Android settings.',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+    await _settings.setLearningRemindersEnabled(enabled);
+    await NotificationService.instance.syncFromSettings(_settings);
+  }
+
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _settings.reminderTime,
+    );
+    if (picked == null) return;
+    await _settings.setReminderTime(picked);
+    await NotificationService.instance.syncFromSettings(_settings);
+  }
+
+  String _formatTime(TimeOfDay time) {
+    final h = time.hour.toString().padLeft(2, '0');
+    final m = time.minute.toString().padLeft(2, '0');
+    return '$h:$m';
   }
 
   Future<void> _confirmResetProgress() async {
@@ -494,7 +549,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                           ),
                           value: _settings.notificationsEnabled,
-                          onChanged: _settings.setNotificationsEnabled,
+                          onChanged: _toggleSafetyReminders,
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        SwitchListTile(
+                          secondary: Icon(
+                            Icons.school_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: Text(
+                            s.t(
+                              'Learning notifications',
+                              'கற்றல் நினைவூட்டல்கள்',
+                            ),
+                          ),
+                          subtitle: Text(
+                            s.t(
+                              'Daily quiz & flashcard study nudge',
+                              'தினசரி வினாடி வினா & ஃபிளாஷ்கார்டு நினைவூட்டல்',
+                            ),
+                          ),
+                          value: _settings.learningRemindersEnabled,
+                          onChanged: _toggleLearningReminders,
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: Icon(
+                            Icons.access_time_rounded,
+                            color: colorScheme.primary,
+                          ),
+                          title: Text(
+                            s.t('Reminder time', 'நினைவூட்டல் நேரம்'),
+                          ),
+                          subtitle: Text(_formatTime(_settings.reminderTime)),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: _pickReminderTime,
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(

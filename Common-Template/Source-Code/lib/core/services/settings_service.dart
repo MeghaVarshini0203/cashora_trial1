@@ -9,6 +9,7 @@ class SettingsService extends ChangeNotifier {
 
   static const String _displayNameKey = 'user_display_name';
   static const String _notificationsEnabledKey = 'notifications_enabled';
+  static const String _learningRemindersEnabledKey = 'learning_reminders_enabled';
   static const String _reminderHourKey = 'reminder_hour';
   static const String _reminderMinuteKey = 'reminder_minute';
   static const String _themeModeKey = 'app_theme_mode';
@@ -18,6 +19,7 @@ class SettingsService extends ChangeNotifier {
 
   String _displayName = defaultDisplayName;
   bool _notificationsEnabled = false;
+  bool _learningRemindersEnabled = false;
   int _reminderHour = 19;
   int _reminderMinute = 0;
   ThemeMode _themeMode = ThemeMode.system;
@@ -26,6 +28,7 @@ class SettingsService extends ChangeNotifier {
 
   String get displayName => _displayName;
   bool get notificationsEnabled => _notificationsEnabled;
+  bool get learningRemindersEnabled => _learningRemindersEnabled;
   int get reminderHour => _reminderHour;
   int get reminderMinute => _reminderMinute;
   TimeOfDay get reminderTime =>
@@ -39,6 +42,8 @@ class SettingsService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _displayName = prefs.getString(_displayNameKey) ?? defaultDisplayName;
     _notificationsEnabled = prefs.getBool(_notificationsEnabledKey) ?? false;
+    _learningRemindersEnabled =
+        prefs.getBool(_learningRemindersEnabledKey) ?? false;
     _reminderHour = prefs.getInt(_reminderHourKey) ?? 19;
     _reminderMinute = prefs.getInt(_reminderMinuteKey) ?? 0;
     _languageCode = prefs.getString(_languageCodeKey) ?? 'en';
@@ -67,6 +72,13 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_notificationsEnabledKey, enabled);
+  }
+
+  Future<void> setLearningRemindersEnabled(bool enabled) async {
+    _learningRemindersEnabled = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_learningRemindersEnabledKey, enabled);
   }
 
   Future<void> setReminderTime(TimeOfDay time) async {
@@ -101,6 +113,7 @@ class SettingsService extends ChangeNotifier {
   void resetForTesting() {
     _displayName = defaultDisplayName;
     _notificationsEnabled = false;
+    _learningRemindersEnabled = false;
     _reminderHour = 19;
     _reminderMinute = 0;
     _themeMode = ThemeMode.system;
