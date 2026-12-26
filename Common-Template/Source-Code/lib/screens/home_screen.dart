@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import '../core/services/safety_progress_service.dart';
 import '../data/safety_data.dart';
 import '../models/safety_tip.dart';
@@ -64,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
     final featuredTips =
         SafetyData.tips.where((tip) => tip.isFeatured).toList();
     final dailyTip = _dailyTip;
@@ -114,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: AppConstants.sectionSpacing),
 
                   // 5. Quick actions grid
-                  const SectionHeader(title: 'Quick actions'),
+                  SectionHeader(title: s.quickActions),
                   const SizedBox(height: 10),
                   LayoutBuilder(
                     builder: (context, constraints) {
@@ -130,27 +132,27 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           QuickActionTile(
                             icon: Icons.menu_book_rounded,
-                            label: 'Safety guides',
-                            subtitle: '${SafetyData.tips.length} practical tips',
+                            label: s.safetyGuides,
+                            subtitle: '${SafetyData.tips.length} ${s.t('practical tips', 'நடைமுறை குறிப்புகள்')}',
                             onTap: () => widget.onNavigateTab(1),
                           ),
                           QuickActionTile(
                             icon: Icons.task_alt_rounded,
-                            label: 'Checklist',
+                            label: s.checklist,
                             subtitle:
-                                '${SafetyData.defaultChecklist.length} quick checks',
+                                '${SafetyData.defaultChecklist.length} ${s.t('quick checks', 'சரிபார்ப்புகள்')}',
                             onTap: widget.onOpenChecklist,
                           ),
                           QuickActionTile(
                             icon: Icons.warning_amber_rounded,
-                            label: 'Emergency help',
-                            subtitle: 'Calm step-by-step',
+                            label: s.emergencyHelp,
+                            subtitle: s.t('Calm step-by-step', 'அமைதியான படிகள்'),
                             onTap: widget.onOpenEmergency,
                           ),
                           QuickActionTile(
                             icon: Icons.credit_card_off_outlined,
-                            label: 'Spot skimmers',
-                            subtitle: 'Card slot inspection',
+                            label: s.spotSkimmers,
+                            subtitle: s.t('Card slot inspection', 'அட்டை துளை சோதனை'),
                             onTap: () => _openTip(context, SafetyData.tips[2]),
                           ),
                         ],
@@ -160,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: AppConstants.sectionSpacing),
 
                   // 6. Core feature cards
-                  const SectionHeader(title: 'Explore safety features'),
+                  SectionHeader(title: s.exploreFeatures),
                   const SizedBox(height: 8),
                   FeatureCard(
                     icon: Icons.shield_outlined,
@@ -270,8 +272,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   // 7. Essential habits preview
                   SectionHeader(
-                    title: 'Essential habits',
-                    actionLabel: 'See all',
+                    title: s.essentialHabits,
+                    actionLabel: s.seeAll,
                     onAction: () => widget.onNavigateTab(1),
                   ),
                   const SizedBox(height: 8),
@@ -302,7 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Available offline anytime — no account or internet required.',
+                            s.offlineBanner,
                             style: textTheme.bodySmall?.copyWith(
                               color: colorScheme.onPrimaryContainer,
                               fontWeight: FontWeight.w500,

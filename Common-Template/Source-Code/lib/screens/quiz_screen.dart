@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import '../core/services/quiz_history_service.dart';
 import '../core/theme/app_colors.dart';
 import '../data/quiz_data.dart';
@@ -202,6 +203,7 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget _buildLobby(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
     final easyCount = QuizData.questions
         .where((q) => q.difficulty == QuizDifficulty.easy)
         .length;
@@ -366,7 +368,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     child: FilledButton.icon(
                       onPressed: () => _startQuiz(),
                       icon: const Icon(Icons.play_arrow_rounded, size: 20),
-                      label: const Text('Start Quiz'),
+                      label: Text(s.startQuiz),
                     ),
                   ),
                   const SizedBox(height: AppConstants.sectionSpacing),
@@ -669,8 +671,8 @@ class _QuizScreenState extends State<QuizScreen> {
                     ),
                     label: Text(
                       _currentIndex < _session.length - 1
-                          ? 'Next question'
-                          : 'View results',
+                          ? AppStrings.of(context).nextQuestion
+                          : AppStrings.of(context).viewResults,
                     ),
                   ),
                 ),
@@ -760,7 +762,7 @@ class _QuizScreenState extends State<QuizScreen> {
                     child: FilledButton.icon(
                       onPressed: () => _startQuiz(),
                       icon: const Icon(Icons.replay_rounded, size: 18),
-                      label: const Text('Retry quiz'),
+                      label: Text(AppStrings.of(context).retryQuiz),
                     ),
                   ),
                   const SizedBox(height: 10),

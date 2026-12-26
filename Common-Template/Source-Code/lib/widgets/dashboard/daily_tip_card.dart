@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/localization/app_strings.dart';
 import '../../models/safety_tip.dart';
 
 /// Highlighted daily ATM safety tip card with direct navigation to details.
@@ -20,6 +21,7 @@ class DailyTipCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -58,7 +60,7 @@ class DailyTipCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Text(
-                          'DAILY TIP',
+                          s.dailyTipBadge,
                           style: textTheme.labelSmall?.copyWith(
                             color: colorScheme.primary,
                             fontWeight: FontWeight.w700,
@@ -136,7 +138,7 @@ class DailyTipCard extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: onReadTip,
                   icon: const Icon(Icons.arrow_forward_rounded, size: 16),
-                  label: Text(isRead ? 'Review tip' : 'Read tip'),
+                  label: Text(isRead ? s.reviewTip : s.readTip),
                 ),
               ),
             ],

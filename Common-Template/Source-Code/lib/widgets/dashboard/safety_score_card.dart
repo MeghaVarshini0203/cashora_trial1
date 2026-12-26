@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Prominent hero card showing the user's dynamic ATM Safety Score.
@@ -26,6 +27,7 @@ class SafetyScoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
     final progress = (score / 100).clamp(0.0, 1.0);
 
     return Container(
@@ -120,9 +122,9 @@ class SafetyScoreCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'ATM Safety Score',
-                      style: TextStyle(
+                    Text(
+                      s.safetyScoreTitle,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -154,8 +156,8 @@ class SafetyScoreCard extends StatelessWidget {
               icon: const Icon(Icons.checklist_rounded, size: 18),
               label: Text(
                 checksDone == totalChecks && totalChecks > 0
-                    ? 'Review pre-visit checklist'
-                    : 'Start pre-visit checklist',
+                    ? s.reviewChecklist
+                    : s.startChecklist,
               ),
             ),
           ),

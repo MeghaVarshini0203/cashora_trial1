@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import '../core/services/bookmark_service.dart';
 import '../data/atm_guide_data.dart';
 import '../data/fraud_data.dart';
@@ -120,6 +121,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
 
     return SafeArea(
       child: ListenableBuilder(
@@ -151,14 +153,17 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'No saved tips yet',
+                              s.noSavedTips,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Open any guide, fraud topic, or tip and tap the bookmark icon to save it offline.',
+                              s.t(
+                                'Open any guide, fraud topic, or tip and tap the bookmark icon to save it offline.',
+                                'எந்தவொரு வழிகாட்டி அல்லது குறிப்பையும் திறந்து புக்மார்க் ஐகானைத் தட்டி ஆஃப்லைனில் சேமிக்கவும்.',
+                              ),
                               textAlign: TextAlign.center,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
@@ -172,7 +177,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                                 Icons.menu_book_rounded,
                                 size: 18,
                               ),
-                              label: const Text('Browse Learn guides'),
+                              label: Text(s.browseLearnGuides),
                             ),
                           ],
                         ),

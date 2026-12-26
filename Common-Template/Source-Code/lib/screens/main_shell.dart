@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import 'bookmarks_screen.dart';
 import 'checklist_screen.dart';
 import 'emergency_screen.dart';
@@ -22,57 +22,29 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _selectedIndex = 0;
 
-  static const List<String> _titles = [
-    AppConstants.appName,
-    'Learn',
-    'Safety Quiz',
-    'Bookmarks',
-    'Profile',
-  ];
-
-  late final List<Widget> _screens;
-
-  @override
-  void initState() {
-    super.initState();
-    _screens = [
-      HomeScreen(
-        onNavigateTab: _onDestinationSelected,
-        onOpenChecklist: _openChecklist,
-        onOpenEmergency: _openEmergency,
-      ),
-      const GuidesScreen(),
-      const QuizScreen(),
-      BookmarksScreen(onBrowseLearn: () => _onDestinationSelected(1)),
-      ProfileScreen(
-        onOpenChecklist: _openChecklist,
-        onOpenEmergency: _openEmergency,
-        onNavigateTab: _onDestinationSelected,
-      ),
-    ];
-  }
-
   void _onDestinationSelected(int index) {
     if (index == _selectedIndex) return;
     setState(() => _selectedIndex = index);
   }
 
-  void _openChecklist() {
+  void _openChecklist(BuildContext context) {
+    final s = AppStrings.of(context);
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Pre-Visit Checklist')),
+          appBar: AppBar(title: Text(s.preVisitChecklist)),
           body: const ChecklistScreen(),
         ),
       ),
     );
   }
 
-  void _openEmergency() {
+  void _openEmergency(BuildContext context) {
+    final s = AppStrings.of(context);
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Emergency Help')),
+          appBar: AppBar(title: Text(s.emergencyTitle)),
           body: const EmergencyScreen(),
         ),
       ),
@@ -82,6 +54,29 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final s = AppStrings.of(context);
+    final titles = [
+      s.appName,
+      s.titleLearn,
+      s.titleQuiz,
+      s.titleBookmarks,
+      s.titleProfile,
+    ];
+    final screens = [
+      HomeScreen(
+        onNavigateTab: _onDestinationSelected,
+        onOpenChecklist: () => _openChecklist(context),
+        onOpenEmergency: () => _openEmergency(context),
+      ),
+      const GuidesScreen(),
+      const QuizScreen(),
+      BookmarksScreen(onBrowseLearn: () => _onDestinationSelected(1)),
+      ProfileScreen(
+        onOpenChecklist: () => _openChecklist(context),
+        onOpenEmergency: () => _openEmergency(context),
+        onNavigateTab: _onDestinationSelected,
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -95,7 +90,7 @@ class _MainShellState extends State<MainShell> {
             ],
           ),
           child: Row(
-            key: ValueKey<int>(_selectedIndex),
+            key: ValueKey<String>('${_selectedIndex}_${s.isTamil}'),
             mainAxisSize: MainAxisSize.min,
             children: [
               if (_selectedIndex == 0) ...[
@@ -106,13 +101,13 @@ class _MainShellState extends State<MainShell> {
                 ),
                 const SizedBox(width: 8),
               ],
-              Text(_titles[_selectedIndex]),
+              Text(titles[_selectedIndex]),
             ],
           ),
         ),
         actions: [
           IconButton(
-            tooltip: 'Search',
+            tooltip: s.searchTooltip,
             icon: const Icon(Icons.search_rounded),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(
@@ -128,7 +123,7 @@ class _MainShellState extends State<MainShell> {
       // while applying smooth fade + subtle slide transitions on switch.
       body: Stack(
         fit: StackFit.expand,
-        children: List.generate(_screens.length, (index) {
+        children: List.generate(screens.length, (index) {
           final isActive = index == _selectedIndex;
           return IgnorePointer(
             ignoring: !isActive,
@@ -142,7 +137,7 @@ class _MainShellState extends State<MainShell> {
                   offset: isActive ? Offset.zero : const Offset(0, 0.025),
                   duration: const Duration(milliseconds: 220),
                   curve: Curves.easeOutCubic,
-                  child: _screens[index],
+                  child: screens[index],
                 ),
               ),
             ),
@@ -154,31 +149,31 @@ class _MainShellState extends State<MainShell> {
         onDestinationSelected: _onDestinationSelected,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         animationDuration: const Duration(milliseconds: 300),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home_rounded),
+            label: s.navHome,
           ),
           NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book_rounded),
-            label: 'Learn',
+            icon: const Icon(Icons.menu_book_outlined),
+            selectedIcon: const Icon(Icons.menu_book_rounded),
+            label: s.navLearn,
           ),
           NavigationDestination(
-            icon: Icon(Icons.quiz_outlined),
-            selectedIcon: Icon(Icons.quiz_rounded),
-            label: 'Quiz',
+            icon: const Icon(Icons.quiz_outlined),
+            selectedIcon: const Icon(Icons.quiz_rounded),
+            label: s.navQuiz,
           ),
           NavigationDestination(
-            icon: Icon(Icons.bookmark_border_rounded),
-            selectedIcon: Icon(Icons.bookmark_rounded),
-            label: 'Bookmarks',
+            icon: const Icon(Icons.bookmark_border_rounded),
+            selectedIcon: const Icon(Icons.bookmark_rounded),
+            label: s.navBookmarks,
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline_rounded),
+            selectedIcon: const Icon(Icons.person_rounded),
+            label: s.navProfile,
           ),
         ],
       ),

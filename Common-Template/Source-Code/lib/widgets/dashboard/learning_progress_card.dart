@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/localization/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 
 /// Card displaying the user's ATM safety learning progress with linear bar.
@@ -23,6 +24,7 @@ class LearningProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
     final guidesRatio = totalGuides == 0 ? 0.0 : guidesRead / totalGuides;
     final percent = (guidesRatio * 100).round();
 
@@ -52,7 +54,7 @@ class LearningProgressCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Learning progress',
+                        s.learningProgress,
                         style: textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -104,8 +106,8 @@ class LearningProgressCard extends StatelessWidget {
                   onPressed: onContinueLearning,
                   child: Text(
                     guidesRead == totalGuides && totalGuides > 0
-                        ? 'Review guides'
-                        : 'Continue learning',
+                        ? s.reviewGuides
+                        : s.continueLearning,
                   ),
                 ),
               ],

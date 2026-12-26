@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import '../core/services/onboarding_service.dart';
 import '../models/onboarding_page_data.dart';
 import '../widgets/onboarding_illustration.dart';
@@ -118,6 +119,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
 
     return Scaffold(
       body: SafeArea(
@@ -138,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    AppConstants.appName,
+                    s.appName,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: colorScheme.onSurface,
@@ -150,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     duration: const Duration(milliseconds: 200),
                     child: TextButton(
                       onPressed: _isLastPage ? null : _completeOnboarding,
-                      child: const Text('Skip'),
+                      child: Text(s.skip),
                     ),
                   ),
                 ],
@@ -289,7 +291,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(_isLastPage ? 'Get Started' : 'Next'),
+                        Text(_isLastPage ? s.getStarted : s.next),
                         const SizedBox(width: 8),
                         Icon(
                           _isLastPage

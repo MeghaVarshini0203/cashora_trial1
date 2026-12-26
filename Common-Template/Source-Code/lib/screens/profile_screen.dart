@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import '../core/services/bookmark_service.dart';
 import '../core/services/daily_challenge_service.dart';
 import '../core/services/notes_service.dart';
@@ -102,6 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
 
     return SafeArea(
       child: ListenableBuilder(
@@ -202,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // Safety tools
                   Text(
-                    'Safety tools',
+                    s.safetyTools,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -217,7 +219,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.checklist_rounded,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Pre-Visit Checklist'),
+                          title: Text(s.preVisitChecklist),
                           subtitle: Text(
                             '${_progress.checklistCompletedCount} of ${_progress.totalChecklistItems} checks completed',
                           ),
@@ -230,9 +232,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.health_and_safety_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Emergency Help'),
-                          subtitle: const Text(
-                            'Calm steps for urgent ATM issues',
+                          title: Text(s.emergencyTitle),
+                          subtitle: Text(
+                            s.t(
+                              'Calm steps for urgent ATM issues',
+                              'அவசர ஏடிஎம் சிக்கல்களுக்கான அமைதியான படிகள்',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: widget.onOpenEmergency,
@@ -243,9 +248,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.bookmark_outline_rounded,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Saved Bookmarks'),
+                          title: Text(s.navBookmarks),
                           subtitle: Text(
-                            '${_bookmarks.count} offline guides bookmarked',
+                            '${_bookmarks.count} ${s.t('offline guides bookmarked', 'ஆஃப்லைன் வழிகாட்டிகள் சேமிக்கப்பட்டது')}',
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => widget.onNavigateTab(3),
@@ -256,9 +261,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.offline_pin_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Offline Access'),
-                          subtitle: const Text(
-                            'See what works offline vs. needs internet',
+                          title: Text(s.offlineAccess),
+                          subtitle: Text(
+                            s.t(
+                              'See what works offline vs. needs internet',
+                              'ஆஃப்லைன் மற்றும் இணைய வசதிகளைப் பார்',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
@@ -273,9 +281,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.note_alt_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Personal Notes'),
-                          subtitle: const Text(
-                            'Private offline reminders & dispute IDs',
+                          title: Text(s.personalNotes),
+                          subtitle: Text(
+                            s.t(
+                              'Private offline reminders & dispute IDs',
+                              'தனிப்பட்ட ஆஃப்லைன் நினைவூட்டல்கள் & புகார் எண்கள்',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
@@ -290,9 +301,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.bar_chart_rounded,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Learning Progress'),
-                          subtitle: const Text(
-                            'Charts, quiz scores, checklist & streaks',
+                          title: Text(s.learningProgressTitle),
+                          subtitle: Text(
+                            s.t(
+                              'Charts, quiz scores, checklist & streaks',
+                              'வரைபடங்கள், வினாடி வினா மதிப்பெண்கள் & தொடர்ச்சி',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
@@ -307,9 +321,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.account_balance_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Banking Rights (India)'),
-                          subtitle: const Text(
-                            'RBI rules, Ombudsman & official portals',
+                          title: Text(s.bankingRights),
+                          subtitle: Text(
+                            s.t(
+                              'RBI rules, Ombudsman & official portals',
+                              'RBI விதிகள், குறைதீர்ப்பாளர் & அதிகாரப்பூர்வ தளங்கள்',
+                            ),
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => Navigator.of(context).push(
@@ -325,7 +342,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // Recent quiz history preview
                   Text(
-                    'Quiz history',
+                    s.quizHistory,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -339,10 +356,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       title: Text(
                         _quizHistory.totalAttempts == 0
-                            ? 'No quiz attempts yet'
-                            : '${_quizHistory.totalAttempts} attempts • Best ${_quizHistory.bestPercentage}%',
+                            ? s.t(
+                                'No quiz attempts yet',
+                                'வினாடி வினா முயற்சிகள் இன்னும் இல்லை',
+                              )
+                            : '${_quizHistory.totalAttempts} ${s.t('attempts', 'முயற்சிகள்')} • ${s.t('Best', 'சிறந்தது')} ${_quizHistory.bestPercentage}%',
                       ),
-                      subtitle: const Text('Tap to practice in the Quiz tab'),
+                      subtitle: Text(
+                        s.t(
+                          'Tap to practice in the Quiz tab',
+                          'வினாடி வினா தாவலில் பயிற்சி செய்ய தட்டவும்',
+                        ),
+                      ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => widget.onNavigateTab(2),
                     ),
@@ -351,7 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // Preferences
                   Text(
-                    'Settings',
+                    s.settings,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -369,13 +394,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               Row(
                                 children: [
                                   Icon(
+                                    Icons.translate_rounded,
+                                    color: colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Text(
+                                      s.language,
+                                      style: textTheme.bodyLarge,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<String>(
+                                  segments: [
+                                    ButtonSegment<String>(
+                                      value: 'en',
+                                      label: Text(s.englishLabel),
+                                    ),
+                                    ButtonSegment<String>(
+                                      value: 'ta',
+                                      label: Text(s.tamilLabel),
+                                    ),
+                                  ],
+                                  selected: <String>{_settings.languageCode},
+                                  onSelectionChanged: (selection) {
+                                    _settings.setLanguageCode(selection.first);
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
                                     Icons.brightness_6_outlined,
                                     color: colorScheme.primary,
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Text(
-                                      'Appearance',
+                                      s.appearance,
                                       style: textTheme.bodyLarge,
                                     ),
                                   ),
@@ -417,9 +486,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.notifications_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Daily safety reminders'),
-                          subtitle: const Text(
-                            'Optional notification preference saved locally',
+                          title: Text(s.dailySafetyReminders),
+                          subtitle: Text(
+                            s.t(
+                              'Optional notification preference saved locally',
+                              'விருப்ப அறிவிப்பு அமைப்பு சாதனத்தில் சேமிக்கப்படும்',
+                            ),
                           ),
                           value: _settings.notificationsEnabled,
                           onChanged: _settings.setNotificationsEnabled,
@@ -430,12 +502,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.restart_alt_rounded,
                             color: AppColors.danger,
                           ),
-                          title: const Text(
-                            'Reset progress',
-                            style: TextStyle(color: AppColors.danger),
+                          title: Text(
+                            s.resetProgress,
+                            style: const TextStyle(color: AppColors.danger),
                           ),
-                          subtitle: const Text(
-                            'Clear local learning, quiz, checklist & note data',
+                          subtitle: Text(
+                            s.t(
+                              'Clear local learning, quiz, checklist & note data',
+                              'கற்றல், வினாடி வினா, பட்டியல் & குறிப்புகளை அழி',
+                            ),
                           ),
                           onTap: _confirmResetProgress,
                         ),
@@ -446,7 +521,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // Privacy & About
                   Text(
-                    'Privacy & About',
+                    s.privacyAndAbout,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -460,9 +535,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Icons.privacy_tip_outlined,
                             color: colorScheme.primary,
                           ),
-                          title: const Text('Privacy first'),
-                          subtitle: const Text(
-                            'Cashora never collects PINs, OTPs, CVVs, card numbers, or bank passwords. All preferences stay on your device.',
+                          title: Text(s.privacyFirst),
+                          subtitle: Text(
+                            s.t(
+                              'Cashora never collects PINs, OTPs, CVVs, card numbers, or bank passwords. All preferences stay on your device.',
+                              'கஷோரா PIN, OTP, CVV, அட்டை எண் அல்லது வங்கி கடவுச்சொற்களைச் சேகரிக்காது.',
+                            ),
                           ),
                         ),
                         const Divider(indent: 16, endIndent: 16),

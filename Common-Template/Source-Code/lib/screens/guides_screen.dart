@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/localization/app_strings.dart';
 import '../data/atm_guide_data.dart';
 import '../data/safety_data.dart';
 import '../models/atm_guide_module.dart';
@@ -56,6 +57,7 @@ class _GuidesScreenState extends State<GuidesScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final s = AppStrings.of(context);
     final modules = _filteredModules;
     final tips = _filteredTips;
     final nothingFound = modules.isEmpty && tips.isEmpty;
@@ -68,9 +70,12 @@ class _GuidesScreenState extends State<GuidesScreen> {
             children: [
               TextField(
                 onChanged: (value) => setState(() => _searchQuery = value),
-                decoration: const InputDecoration(
-                  hintText: 'Search ATM safety guides & tips...',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: s.t(
+                    'Search ATM safety guides & tips...',
+                    'ஏடிஎம் பாதுகாப்பு வழிகாட்டிகள் & குறிப்புகளைத் தேடு...',
+                  ),
+                  prefixIcon: const Icon(Icons.search_rounded),
                 ),
               ),
               const SizedBox(height: 12),
@@ -130,10 +135,13 @@ class _GuidesScreenState extends State<GuidesScreen> {
               else ...[
                 // Section 1: 5-Stage ATM Safety Guide
                 if (modules.isNotEmpty) ...[
-                  const SectionHeader(title: 'ATM Safety Guide'),
+                  SectionHeader(title: s.atmSafetyGuide),
                   const SizedBox(height: 2),
                   Text(
-                    'Follow all 5 stages from arrival to leaving safely.',
+                    s.t(
+                      'Follow all 5 stages from arrival to leaving safely.',
+                      'வருகை முதல் பாதுகாப்பாக வெளியேறும் வரை 5 நிலைகளையும் பின்பற்றுங்கள்.',
+                    ),
                     style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

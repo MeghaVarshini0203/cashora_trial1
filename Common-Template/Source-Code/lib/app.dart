@@ -39,6 +39,7 @@ class _CashoraAppState extends State<CashoraApp> {
         return MaterialApp(
           title: AppConstants.appTitle,
           debugShowCheckedModeBanner: false,
+          locale: Locale(_settings.languageCode),
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: _settings.themeMode,
