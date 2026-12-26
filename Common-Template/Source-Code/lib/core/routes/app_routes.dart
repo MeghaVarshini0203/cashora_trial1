@@ -12,5 +12,6 @@ class AppRoutes {
   static const String emergency = '/emergency';
   static const String fraudAwareness = '/fraud-awareness';
   static const String problemSolver = '/problem-solver';
+  static const String bankingRights = '/banking-rights';
   static const String tipDetail = '/tip-detail';
 }

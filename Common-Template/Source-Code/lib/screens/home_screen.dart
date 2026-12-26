@@ -13,6 +13,7 @@ import '../widgets/quick_action_tile.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
+import 'banking_rights_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'problem_solver_screen.dart';
 import 'tip_detail_screen.dart';
@@ -207,6 +208,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const TransactionProblemSolverScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.account_balance_outlined,
+                    title: 'Banking Rights (India)',
+                    description:
+                        'RBI T+5 rules, fraud liability, Ombudsman escalation, and verified official portals.',
+                    badge: 'RBI',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const BankingRightsScreen(),
                       ),
                     ),
                   ),

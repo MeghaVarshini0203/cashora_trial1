@@ -4,6 +4,7 @@ import '../core/constants/app_constants.dart';
 import '../core/services/bookmark_service.dart';
 import '../core/services/safety_progress_service.dart';
 import '../widgets/responsive_body.dart';
+import 'banking_rights_screen.dart';
 
 /// User profile & safety overview tab with shortcuts to tools and app info.
 class ProfileScreen extends StatelessWidget {
@@ -160,6 +161,23 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => onNavigateTab(3),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: Icon(
+                            Icons.account_balance_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: const Text('Banking Rights (India)'),
+                          subtitle: const Text(
+                            'RBI rules, Ombudsman & official portals',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const BankingRightsScreen(),
+                            ),
+                          ),
                         ),
                       ],
                     ),
