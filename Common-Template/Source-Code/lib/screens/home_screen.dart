@@ -18,6 +18,7 @@ import 'daily_challenge_screen.dart';
 import 'flashcards_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'problem_solver_screen.dart';
+import 'real_life_scenarios_screen.dart';
 import 'tip_detail_screen.dart';
 
 /// Main Cashora dashboard featuring welcome message, safety score, daily tip,
@@ -249,6 +250,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const FlashcardsScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.psychology_outlined,
+                    title: 'Real-Life Scenarios',
+                    description:
+                        'Practice handling loitering, stuck cards, failed debits and fake help safely.',
+                    badge: 'Practice',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const RealLifeScenariosScreen(),
                       ),
                     ),
                   ),
