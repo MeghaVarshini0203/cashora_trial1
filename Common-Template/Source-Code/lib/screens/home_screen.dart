@@ -15,6 +15,7 @@ import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
 import 'banking_rights_screen.dart';
 import 'daily_challenge_screen.dart';
+import 'flashcards_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'problem_solver_screen.dart';
 import 'tip_detail_screen.dart';
@@ -235,6 +236,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const DailyChallengeScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.style_outlined,
+                    title: 'Flashcards',
+                    description:
+                        'Flip through 16 quick cards on ATM safety, fraud, PIN protection and emergencies.',
+                    badge: 'Study',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const FlashcardsScreen(),
                       ),
                     ),
                   ),
