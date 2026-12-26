@@ -1,13 +1,36 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
+import '../data/emergency_links_data.dart';
 import '../data/safety_data.dart';
 import '../widgets/responsive_body.dart';
+import '../widgets/section_header.dart';
 import 'problem_solver_screen.dart';
 
-/// Calm step-by-step guidance for urgent ATM issues.
+/// Calm step-by-step emergency guidance for retained cards, suspicious
+/// transactions, fraud, and ATM problems with verified official Indian links.
 class EmergencyScreen extends StatelessWidget {
   const EmergencyScreen({super.key});
+
+  Future<void> _launch(BuildContext context, String url) async {
+    final uri = Uri.parse(url);
+    try {
+      final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!ok && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open $url')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not open $url')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +43,7 @@ class EmergencyScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Safety-first alert banner
               Card(
                 color: AppColors.dangerContainer,
                 child: Padding(
@@ -60,6 +84,10 @@ class EmergencyScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Step-by-step urgent playbooks
+              const SectionHeader(title: 'Urgent action playbooks'),
+              const SizedBox(height: 8),
               ...SafetyData.emergencyActions.map(
                 (action) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -127,6 +155,8 @@ class EmergencyScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
+
+              // Link to Transaction Problem Solver
               Card(
                 color: colorScheme.primaryContainer,
                 clipBehavior: Clip.antiAlias,
@@ -136,7 +166,7 @@ class EmergencyScreen extends StatelessWidget {
                       builder: (_) => const TransactionProblemSolverScreen(),
                     ),
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppConstants.cardRadius),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Row(
@@ -180,6 +210,83 @@ class EmergencyScreen extends StatelessWidget {
                           color: colorScheme.onPrimaryContainer,
                         ),
                       ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppConstants.sectionSpacing),
+
+              // Verified official Indian bank & cybercrime reporting links
+              const SectionHeader(title: 'Verified official reporting links'),
+              const SizedBox(height: 4),
+              Text(
+                EmergencyLinksData.verificationNote,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...EmergencyLinksData.links.map(
+                (link) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _launch(context, link.url),
+                      borderRadius:
+                          BorderRadius.circular(AppConstants.cardRadius),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(9),
+                              decoration: BoxDecoration(
+                                color: link.isPhone
+                                    ? AppColors.dangerContainer
+                                    : colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Icon(
+                                link.icon,
+                                color: link.isPhone
+                                    ? AppColors.danger
+                                    : colorScheme.primary,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    link.name,
+                                    style: textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    link.detail,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              link.isPhone
+                                  ? Icons.phone_forwarded_rounded
+                                  : Icons.open_in_new_rounded,
+                              size: 18,
+                              color: colorScheme.primary,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
