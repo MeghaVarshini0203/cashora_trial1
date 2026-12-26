@@ -6,6 +6,7 @@ import '../core/services/safety_progress_service.dart';
 import '../widgets/responsive_body.dart';
 import 'banking_rights_screen.dart';
 import 'learning_progress_screen.dart';
+import 'personal_notes_screen.dart';
 
 /// User profile & safety overview tab with shortcuts to tools and app info.
 class ProfileScreen extends StatelessWidget {
@@ -162,6 +163,23 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => onNavigateTab(3),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: Icon(
+                            Icons.note_alt_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: const Text('Personal Notes'),
+                          subtitle: const Text(
+                            'Private offline reminders & dispute IDs',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const PersonalNotesScreen(),
+                            ),
+                          ),
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(

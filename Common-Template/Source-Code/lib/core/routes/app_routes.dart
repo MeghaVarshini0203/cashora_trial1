@@ -18,5 +18,6 @@ class AppRoutes {
   static const String scenarios = '/scenarios';
   static const String learningProgress = '/learning-progress';
   static const String globalSearch = '/global-search';
+  static const String personalNotes = '/personal-notes';
   static const String tipDetail = '/tip-detail';
 }
