@@ -14,6 +14,7 @@ import '../widgets/responsive_body.dart';
 import '../widgets/safety_tip_card.dart';
 import '../widgets/section_header.dart';
 import 'banking_rights_screen.dart';
+import 'daily_challenge_screen.dart';
 import 'fraud_awareness_screen.dart';
 import 'problem_solver_screen.dart';
 import 'tip_detail_screen.dart';
@@ -221,6 +222,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => const BankingRightsScreen(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FeatureCard(
+                    icon: Icons.local_fire_department_outlined,
+                    title: 'Daily Challenge',
+                    description:
+                        'Answer today\'s safety question, complete quick tasks, earn points and keep your streak.',
+                    badge: 'Daily',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DailyChallengeScreen(),
                       ),
                     ),
                   ),
