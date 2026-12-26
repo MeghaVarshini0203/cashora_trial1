@@ -6,6 +6,7 @@ import '../core/services/safety_progress_service.dart';
 import '../widgets/responsive_body.dart';
 import 'banking_rights_screen.dart';
 import 'learning_progress_screen.dart';
+import 'offline_access_screen.dart';
 import 'personal_notes_screen.dart';
 
 /// User profile & safety overview tab with shortcuts to tools and app info.
@@ -163,6 +164,23 @@ class ProfileScreen extends StatelessWidget {
                           ),
                           trailing: const Icon(Icons.chevron_right_rounded),
                           onTap: () => onNavigateTab(3),
+                        ),
+                        const Divider(indent: 16, endIndent: 16),
+                        ListTile(
+                          leading: Icon(
+                            Icons.offline_pin_outlined,
+                            color: colorScheme.primary,
+                          ),
+                          title: const Text('Offline Access'),
+                          subtitle: const Text(
+                            'See what works offline vs. needs internet',
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const OfflineAccessScreen(),
+                            ),
+                          ),
                         ),
                         const Divider(indent: 16, endIndent: 16),
                         ListTile(

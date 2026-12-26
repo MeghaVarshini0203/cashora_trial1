@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../core/theme/app_colors.dart';
 import '../data/banking_rights_data.dart';
 import '../models/banking_right.dart';
+import '../widgets/connectivity_badge.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/section_header.dart';
 
@@ -183,7 +184,9 @@ class BankingRightsScreen extends StatelessWidget {
 
                 // 5. Verified Official Sources (clickable external links)
                 const SectionHeader(title: 'Verified official sources'),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
+                const ConnectivityBadge(requiresInternet: true),
+                const SizedBox(height: 6),
                 Text(
                   'Tap any official RBI or Government of India portal to open it externally.',
                   style: textTheme.bodySmall?.copyWith(
